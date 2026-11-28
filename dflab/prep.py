@@ -27,7 +27,7 @@ def weekly_from_parquet(path: str | Path) -> pd.DataFrame:
 
 
 def _tidy(df: pd.DataFrame) -> pd.DataFrame:
-    df["week"] = pd.to_datetime(df["week"])
+    df["week"] = pd.to_datetime(df["week"]).astype("datetime64[ns]")
     for c in ("units", "orders", "customers"):
         df[c] = df[c].astype("int64")
     df["revenue"] = df["revenue"].astype(float).round(2)

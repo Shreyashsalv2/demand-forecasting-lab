@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches-ignore: [ci-output]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-forecast:
+    name: Tests (Python, R, PySpark), full run on the UCI data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: r-lib/actions/setup-r@v2
+      - name: Install Python packages (CPU-only PyTorch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt pycel python-calamine
+      - uses: actions/cache@v4
+        with:
+          path: data/transactions.parquet
+          key: online-retail-ii-v1
+      - name: Download Online Retail II from UCI and convert to parquet
+        run: scripts/get_data.sh data
+      - name: Python tests
+        run: pytest -q
+      - name: R tests
+        run: Rscript R/test_exp_smoothing.R
+      - name: Full pipeline (PySpark must match SQL)
+        run: python scripts/run_pipeline.py --data data/transactions.parquet --out ci-results --site ci-site --spark-check
+      - name: Results match the committed ones
+        run: python scripts/check_results.py results/metrics.json ci-results/metrics.json
+      - name: Publish outputs to the ci-output branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/out && cp -r ci-results ci-site /tmp/out/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan ci-output
+          git rm -rfq .
+          cp -r /tmp/out/ci-results /tmp/out/ci-site .
+          git add ci-results ci-site
+          git commit -q -m "CI outputs for ${GITHUB_SHA}"
+          git push -q -f origin ci-output

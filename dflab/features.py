@@ -82,7 +82,7 @@ def rows_at_origin(panel: Panel, o: int, horizons=range(1, HORIZON + 1)) -> pd.D
             r.update({
                 "horizon": h, "target_index": t,
                 "same_week_last_year": y[ly] / s,
-                "last_year_ratio": (y[ly] + 1.0) / (y[max(0, ly - 4):ly].mean() + 1.0),
+                "last_year_ratio": (y[ly] + 1.0) / (y[max(0, ly - 4):max(ly, 1)].mean() + 1.0),
                 "week_of_year": int(wk.isocalendar().week),
                 "weeks_to_christmas": (xmas - wk).days / 7.0,
                 "y": (y[t] / s) if t < panel.T else np.nan,

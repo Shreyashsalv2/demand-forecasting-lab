@@ -50,7 +50,7 @@ def weekly(raw: DataFrame) -> DataFrame:
 def weekly_from_parquet(path: str, spark: SparkSession | None = None) -> pd.DataFrame:
     spark = spark or spark_session()
     out = weekly(spark.read.parquet(path)).toPandas()
-    out["week"] = pd.to_datetime(out["week"])
+    out["week"] = pd.to_datetime(out["week"]).astype("datetime64[ns]")
     for c in ("units", "orders", "customers"):
         out[c] = out[c].astype("int64")
     out["revenue"] = out["revenue"].astype(float).round(2)

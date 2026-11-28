@@ -59,7 +59,7 @@ def main() -> int:
     last_day = pd.Timestamp(raw["last_date"]).normalize()
     partial = last_day - pd.Timedelta(days=last_day.weekday())          # Monday of the last, incomplete week
     weekly = weekly[weekly["week"] < partial]
-    weeks_all = sorted(weekly["week"].unique())
+    weeks_all = pd.date_range(weekly["week"].min(), weekly["week"].max(), freq="W-MON")   # includes closed weeks
     T = len(weeks_all)
     folds, test_o = backtest.origins(T)
     test_start = pd.Timestamp(weeks_all[test_o])

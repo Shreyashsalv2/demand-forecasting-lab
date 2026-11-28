@@ -2,7 +2,7 @@
 # Download Online Retail II from the UCI repository (CC BY 4.0), check its SHA-256, convert to parquet.
 set -euo pipefail
 URL="https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
-SHA256="${DATA_SHA256:-PIN_ME}"
+SHA256="${DATA_SHA256:-572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb}"
 OUT="${1:-data}"
 mkdir -p "$OUT"
 if [ ! -f "$OUT/transactions.parquet" ]; then

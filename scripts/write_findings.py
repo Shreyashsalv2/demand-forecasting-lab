@@ -30,7 +30,7 @@ def main() -> None:
              "typical week, which runs low when demand has occasional big spikes, and stock bought on it would run short."
              if m['lowest_backtest_wape_model'] != best else ""),
          f"- **Chosen model: {best}**. Backtest WAPE {pct(b['backtest']['wape'])}; test WAPE {pct(b['test']['wape'])} "
-         f"vs {pct(M[sn]['test']['wape'])} for the seasonal-naive baseline ({m['test_improvement_vs_seasonal_naive']:+.1%}).",
+         f"vs {pct(M[sn]['test']['wape'])} for the seasonal-naive baseline ({m['test_improvement_vs_seasonal_naive']:.1%} lower error).",
          f"- On the weekly total across these products the error is {pct(b['test']['total_wape'])}: individual products are noisy, "
          "but the total is much steadier, so plan capacity and warehouse staff on the total and stock per product with safety stock.",
          "", "## Model comparison", "",
@@ -40,8 +40,7 @@ def main() -> None:
     ph = b["backtest"]["per_horizon_wape"]
     L += ["", "WAPE = total absolute error / total units. Bias > 0 means over-forecasting.", "",
           "## What we learned",
-          f"- Error grows with the horizon: {pct(ph[0])} one week ahead vs {pct(ph[-1])} eight weeks ahead (backtests, {best.lower()}). "
-          "Re-forecast weekly rather than trusting a long-range number.",
+          f"- Error rises with the horizon: {pct(ph[0])} one week ahead vs {pct(ph[-1])} eight weeks ahead (backtests, {best.lower()}).",
           "- Most predictable products (backtest WAPE): " + "; ".join(f"{d or c} ({pct(w)})" for c, d, w in m["most_predictable"]) + ".",
           "- Least predictable: " + "; ".join(f"{d or c} ({pct(w)})" for c, d, w in m["least_predictable"]) +
           ". These sell in bursts (large wholesale orders), so they need more safety stock or a minimum-order rule, not a better model.",
@@ -50,7 +49,9 @@ def main() -> None:
           f"2. Order with `reorder_plan.xlsx`: at a 95% service level and 2-week lead time, and assuming nothing on hand, it suggests "
           f"{m['plan_suggested_order_total']:,.0f} units. Enter real stock on hand in the yellow cells and the orders update.",
           "3. Hold extra safety stock on the least predictable products, which the backtest error SDs already reflect.",
-          "4. Re-run weekly: the error roughly doubles from one to eight weeks ahead.",
+          f"4. Re-run weekly: the near weeks are the most accurate ({pct(ph[0])} vs {pct(ph[-1])} at eight weeks).",
+          "5. Override the plan for the Christmas closure: a moving average is flat, so it doesn't know the shop shuts in late December. "
+          "Set those weeks to zero before ordering beyond the 2-week lead time.",
           "", "## Limits",
           "- Two years of history means only one previous year for seasonality, so the Christmas peak is learned from a single year.",
           "- Units sold are not demand: stock-outs and wholesale bulk orders are not visible in the data.",

@@ -55,7 +55,7 @@ footer{{padding:28px 0 46px;color:var(--m);font-size:14px}}
 <section><h2>Results</h2><div class="stats">{card_html}</div>
 <p class="muted">WAPE = total absolute error / total units sold (lower is better). Test period: the last {m['horizon']} full weeks from {m['test_start']}.</p></section>
 <section><h2>Model comparison</h2><div class="scroll"><table><tr><th>Model</th><th>Backtest WAPE</th><th>Test WAPE</th><th>Test bias</th><th>WAPE on weekly total</th></tr>{rows}</table></div>
-<p class="muted">✓ = chosen on backtest WAPE, before looking at the test period.</p>
+<p class="muted">✓ = chosen before the test period by the rule: {html.escape(m['selection_rule'])}. Learned models trained on absolute error ran low on the backtests (see bias), so the unbiased model was picked for stocking.</p>
 <div class="two" style="margin-top:16px"><img src="wape_by_model.png" alt="WAPE for each model on backtests and on the test period"><img src="wape_by_horizon.png" alt="Backtest WAPE by weeks ahead for each model"></div></section>
 <section><h2>Forecast vs actual</h2><img src="forecast_vs_actual.png" alt="Weekly units for the top products: actual sales, backtest forecasts and the test-period forecast"></section>
 <section class="two"><div><h2>How it works</h2><ol>

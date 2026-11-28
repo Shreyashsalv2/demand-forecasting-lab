@@ -37,7 +37,7 @@ jobs:
       - name: R tests
         run: Rscript R/test_exp_smoothing.R
       - name: Full pipeline (PySpark must match SQL)
-        run: python scripts/run_pipeline.py --data data/transactions.parquet --out ci-results --site ci-site --spark-check
+        run: python scripts/run_pipeline.py --data data/transactions.parquet --out ci-results --site ci-site --spark-check --gate
       - name: Results match the committed ones
         run: python scripts/check_results.py results/metrics.json ci-results/metrics.json
       - name: Publish outputs to the ci-output branch

@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dflab import backtest, excel, features, metrics, models, prep  # noqa: E402
 
 H = features.HORIZON
+MAX_BIAS = 0.10
 
 
 def descriptions(path: str, codes: list[str]) -> list[str]:
@@ -92,7 +93,11 @@ def main() -> int:
         b, t = results[name]["backtest"], results[name]["test"]
         print(f"{name:40s} backtest WAPE {b['wape']:.3f}  test WAPE {t['wape']:.3f}  test bias {t['bias']:+.3f}")
 
-    best = min(results, key=lambda k: results[k]["backtest"]["wape"])     # chosen on backtests only
+    # Chosen on backtests only: lowest WAPE among models whose backtest bias is within +-10%.
+    # A model that runs 20% low would cause stock-outs even if its per-product error is lowest.
+    lowest_wape = min(results, key=lambda k: results[k]["backtest"]["wape"])
+    unbiased = [k for k in results if abs(results[k]["backtest"]["bias"]) <= MAX_BIAS]
+    best = min(unbiased or list(results), key=lambda k: results[k]["backtest"]["wape"])
     sn = "Seasonal naive (same week last year)"
     improvement = 1 - results[best]["test"]["wape"] / results[sn]["test"]["wape"]
     print(f"best on backtests: {best}; test WAPE {results[best]['test']['wape']:.3f} vs seasonal naive "
@@ -168,7 +173,8 @@ def main() -> int:
         "spark_matches_sql": spark_ok, "weeks": T, "first_week": str(panel.weeks[0].date()),
         "last_week": str(panel.weeks[-1].date()), "products": len(products), "horizon": H,
         "fold_origins": [str(panel.weeks[o].date()) for o in folds], "test_start": str(test_start.date()),
-        "models": results, "best_model": best, "test_improvement_vs_seasonal_naive": improvement,
+        "models": results, "best_model": best, "lowest_backtest_wape_model": lowest_wape,
+        "selection_rule": f"lowest backtest WAPE among models with |backtest bias| <= {MAX_BIAS:.0%}", "test_improvement_vs_seasonal_naive": improvement,
         "r_available": use_r, "most_predictable": [[products[i], desc[i], float(pw[i])] for i in order[:5]],
         "least_predictable": [[products[i], desc[i], float(pw[i])] for i in order[-5:][::-1]],
         "plan_weeks": [str(w.date()) for w in fweeks], "plan_total_units": float(future.sum()),

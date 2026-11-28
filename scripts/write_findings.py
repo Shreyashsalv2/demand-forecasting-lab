@@ -24,6 +24,11 @@ def main() -> None:
          f"- Forecast target: weekly units for the top {m['products']} products, {m['horizon']} weeks ahead.",
          f"- Model choice used {len(m['fold_origins'])} rolling backtests ({m['fold_origins'][0]} to {m['fold_origins'][-1]}). "
          f"The test period (from {m['test_start']}) was used once.",
+         f"- Selection rule, fixed before the test: {m['selection_rule']}. " + (
+             f"{m['lowest_backtest_wape_model']} had the lowest backtest WAPE ({pct(M[m['lowest_backtest_wape_model']]['backtest']['wape'])}) "
+             f"but ran {M[m['lowest_backtest_wape_model']]['backtest']['bias']:+.0%} on the backtests; trained on absolute error it aims at the "
+             "typical week, which runs low when demand has occasional big spikes, and stock bought on it would run short."
+             if m['lowest_backtest_wape_model'] != best else ""),
          f"- **Chosen model: {best}**. Backtest WAPE {pct(b['backtest']['wape'])}; test WAPE {pct(b['test']['wape'])} "
          f"vs {pct(M[sn]['test']['wape'])} for the seasonal-naive baseline ({m['test_improvement_vs_seasonal_naive']:+.1%}).",
          f"- On the weekly total across these products the error is {pct(b['test']['total_wape'])}: individual products are noisy, "
